@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SolarStock — Estoque & Logística</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .kpi-val.alert { color: #fca5a5; }
+    .kpi-val.solar { color: #fcd34d; }
+
+    .kpi-lbl {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--primary); font-weight: 700; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card.low-stock {
+      border-left: 5px solid var(--danger);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .item-cat {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .metric-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .metric-val.reserved { color: var(--accent-dark); }
+    .metric-val.free-danger { color: var(--danger); }
+    .metric-val.free-ok { color: var(--success); }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper button {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .checklist li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .check-left input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+    }
+
+    .checked-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 66px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 800;
+      border-top: 3px solid var(--accent);
+    }
+
+    .nav-icon { font-size: 1.25rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 640px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .job-mat-row {
+      display: grid;
+      grid-template-columns: 1fr 84px 36px;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      z-index: 100;
+      display: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span>☀️ SolarStock</span>
+        <span class="brand-badge">Fotovoltaica</span>
+      </div>
+      <button class="btn btn-primary btn-sm" id="headerActionBtn" onclick="handleHeaderAction()">+ Material</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-val" id="kpiTotalItems">0</div>
+        <div class="kpi-lbl">Itens no Galpão</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val alert" id="kpiAlerts">0</div>
+        <div class="kpi-lbl">Alertas / Faltas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val solar" id="kpiPendingJobs">0</div>
+        <div class="kpi-lbl">Obras Pendentes</div>
+      </div>
+    </div>
+  </header>
+
+  <main id="appContent"></main>
+
+  <nav>
+    <button class="nav-btn active" data-tab="estoque" onclick="switchTab('estoque')">
+      <span class="nav-icon">📦</span>
+      <span>Estoque</span>
+    </button>
+    <button class="nav-btn" data-tab="logistica" onclick="switchTab('logistica')">
+      <span class="nav-icon">🚚</span>
+      <span>Logística</span>
+    </button>
+    <button class="nav-btn" data-tab="dados" onclick="switchTab('dados')">
+      <span class="nav-icon">⚙️</span>
+      <span>Backup / App</span>
+    </button>
+  </nav>
+
+  <!-- Modal Cadastro/Edição de Item -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span id="itemModalTitle">Novo Material</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('itemModal')">✕</button>
+      </div>
+      <form id="itemForm" onsubmit="saveItem(event)">
+        <input type="hidden" id="editItemId" />
+        <div class="form-group">
+          <label>Nome do Material</label>
+          <input type="text" id="itemName" placeholder="Ex: Placa Solar 550W" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoria</label>
+            <select id="itemCategory">
+              <option value="Módulos">Módulos</option>
+              <option value="Estrutura">Estrutura</option>
+              <option value="Cabeamento">Cabeamento</option>
+              <option value="Conectores">Conectores</option>
+              <option value="Inversores">Inversores</option>
+              <option value="Vedação/Outros">Vedação/Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unidade</label>
+            <select id="itemUnit">
+              <option value="un">Unidade (un)</option>
+              <option value="m">Metros (m)</option>
+              <option value="par">Pares (par)</option>
+              <option value="rl">Rolo (rl)</option>
+              <option value="cx">Caixa (cx)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Qtd. Física no Galpão</label>
+            <input type="number" id="itemPhysical" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label>Estoque Mínimo (Alerta)</label>
+            <input type="number" id="itemMin" min="0" step="1" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Salvar Material</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Nova Instalação / Reserva -->
+  <div class="modal-backdrop" id="jobModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>Agendar Instalação / Reserva</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('jobModal')">✕</button>
+      </div>
+      <form id="jobForm" onsubmit="saveJob(event)">
+        <div class="form-group">
+          <label>Identificação da Obra / Cliente</label>
+          <input type="text" id="jobTitle" placeholder="Ex: Instalação Residencial - João" required />
+        </div>
+        <div class="form-group">
+          <label>Data Prevista</label>
+          <input type="date" id="jobDate" required />
+        </div>
+        <div class="form-group">
+          <label>Materiais Necessários (serão reservados do livre)</label>
+          <div id="jobMaterialsContainer"></div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:6px;" onclick="addJobMaterialRow()">+ Adicionar Material na Lista</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reservar Materiais</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Devolução de Sobra -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>Devolver Sobra ao Galpão</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('returnModal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Informe as quantidades que voltaram da obra para somar novamente ao estoque físico:
+      </p>
+      <form id="returnForm" onsubmit="processReturn(event)">
+        <input type="hidden" id="returnJobId" />
+        <div id="returnMaterialsContainer"></div>
+        <button type="submit" class="btn btn-success btn-block" style="margin-top:10px;">Confirmar Devolução</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Aviso de Falta / Confirmação -->
+  <div class="modal-backdrop" id="alertModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span id="alertModalTitle">Atenção</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('alertModal')">✕</button>
+      </div>
+      <div id="alertModalBody" style="font-size:0.92rem; line-height:1.5; margin-bottom:16px;"></div>
+      <div id="alertModalActions" style="display:flex; gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'solarstock_pwa_v1';
+
+    const DEFAULT_DATA = {
+      items: [
+        { id: 'i1', name: 'Placa Solar 550W', category: 'Módulos', unit: 'un', physical: 20, minStock: 4 },
+        { id: 'i2', name: 'Cabo Solar 6mm Preto', category: 'Cabeamento', unit: 'm', physical: 40, minStock: 20 },
+        { id: 'i3', name: 'Cabo Solar 6mm Branco', category: 'Cabeamento', unit: 'm', physical: 40, minStock: 20 },
+        { id: 'i4', name: 'Trilho Alumínio 2,4m', category: 'Estrutura', unit: 'un', physical: 25, minStock: 6 },
+        { id: 'i5', name: 'Conector MC4 (Par)', category: 'Conectores', unit: 'par', physical: 40, minStock: 10 },
+        { id: 'i6', name: 'Manta Asfáltica Adesiva', category: 'Vedação/Outros', unit: 'rl', physical: 3, minStock: 1 }
+      ],
+      jobs: [
+        {
+          id: 'j1',
+          title: 'Instalação de Amanhã',
+          date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+          status: 'pending',
+          materials: [
+            { itemId: 'i1', qty: 20, checked: false },
+            { itemId: 'i6', qty: 1, checked: false },
+            { itemId: 'i4', qty: 20, checked: false },
+            { itemId: 'i5', qty: 30, checked: false },
+            { itemId: 'i2', qty: 20, checked: false }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentTab = 'estoque';
+    let searchQuery = '';
+    let filterMode = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function getReservedQty(itemId) {
+      let total = 0;
+      state.jobs.forEach(job => {
+        if (job.status === 'pending') {
+          job.materials.forEach(m => {
+            if (m.itemId === itemId) total += Number(m.qty);
+          });
+        }
+      });
+      return total;
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiTotalItems').textContent = state.items.length;
+      let alerts = 0;
+      state.items.forEach(item => {
+        const free = item.physical - getReservedQty(item.id);
+        if (free <= item.minStock) alerts++;
+      });
+      document.getElementById('kpiAlerts').textContent = alerts;
+      document.getElementById('kpiPendingJobs').textContent = state.jobs.filter(j => j.status === 'pending').length;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      const headerBtn = document.getElementById('headerActionBtn');
+      if (tab === 'estoque') {
+        headerBtn.style.display = 'inline-flex';
+        headerBtn.textContent = '+ Material';
+      } else if (tab === 'logistica') {
+        headerBtn.style.display = 'inline-flex';
+        headerBtn.textContent = '+ Obra';
+      } else {
+        headerBtn.style.display = 'none';
+      }
+      render();
+    }
+
+    function handleHeaderAction() {
+      if (currentTab === 'estoque') openItemModal();
+      if (currentTab === 'logistica') openJobModal();
+    }
+
+    function render() {
+      updateKPIs();
+      const main = document.getElementById('appContent');
+      if (currentTab === 'estoque') renderEstoque(main);
+      else if (currentTab === 'logistica') renderLogistica(main);
+      else renderDados(main);
+    }
+
+    function renderEstoque(container) {
+      const filtered = state.items.filter(item => {
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              item.category.toLowerCase().includes(searchQuery.toLowerCase());
+        const free = item.physical - getReservedQty(item.id);
+        const matchesFilter = filterMode === 'all' || free <= item.minStock;
+        return matchesSearch && matchesFilter;
+      });
+
+      let html = `
+        <div class="toolbar">
+          <input type="text" placeholder="Buscar placa, cabo, MC4, trilho..." value="${searchQuery}" oninput="searchQuery = this.value; render();" />
+        </div>
+        <div class="filter-chips">
+          <button class="chip ${filterMode === 'all' ? 'active' : ''}" onclick="filterMode='all'; render();">Todos (${state.items.length})</button>
+          <button class="chip ${filterMode === 'alerts' ? 'active' : ''}" onclick="filterMode='alerts'; render();">⚠️ Estoque Baixo / Falta</button>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `<div class="empty-state">Nenhum material encontrado para esse filtro.</div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const reserved = getReservedQty(item.id);
+        const free = item.physical - reserved;
+        const isCritical = free < 0;
+        const isLow = free <= item.minStock;
+
+        let statusBadge = `<span class="badge badge-ok">Disponível</span>`;
+        if (isCritical) statusBadge = `<span class="badge badge-danger">Falta ${Math.abs(free)} ${item.unit}</span>`;
+        else if (isLow) statusBadge = `<span class="badge badge-warn">Livre Baixo (Mín: ${item.minStock})</span>`;
+
+        html += `
+          <div class="card ${isLow ? 'low-stock' : ''}">
+            <div class="card-header">
+              <div>
+                <div class="item-title">${item.name}</div>
+                <div class="item-cat">${item.category} • Mínimo: ${item.minStock} ${item.unit}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="stock-grid">
+              <div>
+                <div class="metric-lbl">Físico</div>
+                <div class="metric-val">${item.physical} ${item.unit}</div>
+              </div>
+              <div>
+                <div class="metric-lbl">Reservado</div>
+                <div class="metric-val reserved">${reserved} ${item.unit}</div>
+              </div>
+              <div>
+                <div class="metric-lbl">Livre</div>
+                <div class="metric-val ${isLow ? 'free-danger' : 'free-ok'}">${free} ${item.unit}</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <div class="stepper">
+                <button onclick="adjustPhysical('${item.id}', -1)" title="Remover 1">−</button>
+                <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">Ajuste Físico</span>
+                <button onclick="adjustPhysical('${item.id}', 1)" title="Adicionar 1">+</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="openItemModal('${item.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmDeleteItem('${item.id}')">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderLogistica(container) {
+      const pending = state.jobs.filter(j => j.status === 'pending');
+      const completed = state.jobs.filter(j => j.status === 'completed');
+
+      let html = `<h3 style="font-size:0.92rem; color:var(--muted); margin-bottom:10px;">OBRAS AGENDADAS (RESERVANDO ESTOQUE)</h3>`;
+
+      if (pending.length === 0) {
+        html += `<div class="card empty-state">Nenhuma instalação pendente. Toque em <strong>+ Obra</strong> para reservar materiais.</div>`;
+      } else {
+        pending.forEach(job => {
+          let hasShortage = false;
+          const itemsListHtml = job.materials.map((m, idx) => {
+            const item = state.items.find(i => i.id === m.itemId);
+            if (!item) return '';
+            const shortage = item.physical < m.qty;
+            if (shortage) hasShortage = true;
+            return `
+              <li>
+                <label class="check-left">
+                  <input type="checkbox" ${m.checked ? 'checked' : ''} onchange="toggleCheck('${job.id}', ${idx})" />
+                  <span class="${m.checked ? 'checked-text' : ''}">
+                    <strong>${m.qty} ${item.unit}</strong> — ${item.name}
+                  </span>
+                </label>
+                ${shortage ? `<span class="badge badge-danger">Físico: ${item.physical}</span>` : `<span style="font-size:0.78rem; color:var(--muted);">OK</span>`}
+              </li>
+            `;
+          }).join('');
+
+          html += `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="item-title">${job.title}</div>
+                  <div class="item-cat">Data: ${formatDate(job.date)} • Checklist de Carregamento</div>
+                </div>
+                ${hasShortage ? `<span class="badge badge-danger">Falta Material</span>` : `<span class="badge badge-warn">Reservado</span>`}
+              </div>
+              <ul class="checklist">${itemsListHtml}</ul>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn btn-success btn-block" onclick="dispatchJob('${job.id}')">🚚 Dar Baixa no Estoque</button>
+                <button class="btn btn-danger btn-sm" onclick="cancelJob('${job.id}')">Cancelar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      if (completed.length > 0) {
+        html += `<h3 style="font-size:0.92rem; color:var(--muted); margin:18px 0 10px;">SAÍDAS CONCLUÍDAS</h3>`;
+        completed.forEach(job => {
+          const summary = job.materials.map(m => {
+            const item = state.items.find(i => i.id === m.itemId);
+            return item ? `${m.qty}${item.unit} ${item.name}` : '';
+          }).filter(Boolean).join(', ');
+
+          html += `
+            <div class="card" style="opacity:0.92;">
+              <div class="card-header">
+                <div>
+                  <div class="item-title">${job.title}</div>
+                  <div class="item-cat">Baixado em ${formatDate(job.date)}</div>
+                </div>
+                <span class="badge badge-ok">Concluída</span>
+              </div>
+              <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">${summary}</p>
+              <button class="btn btn-outline btn-sm btn-block" onclick="openReturnModal('${job.id}')">↩️ Devolver Sobra de Material</button>
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderDados(container) {
+      container.innerHTML = `
+        <div class="card">
+          <div class="item-title" style="margin-bottom:6px;">📲 Instalar no Android (PWA)</div>
+          <p style="font-size:0.86rem; color:var(--muted); line-height:1.5;">
+            Para usar este aplicativo em tela cheia e sem internet no celular:
+            <br>1. Hospede os arquivos em um link HTTPS gratuito (ex: <strong>Netlify Drop</strong> ou <strong>GitHub Pages</strong>).
+            <br>2. Abra o link no <strong>Google Chrome</strong> do Android.
+            <br>3. Toque no menu <strong>⋮</strong> (canto superior direito) e escolha <strong>"Instalar aplicativo"</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="item-title" style="margin-bottom:6px;">💾 Segurança & Backup dos Dados</div>
+          <p style="font-size:0.86rem; color:var(--muted); line-height:1.5; margin-bottom:12px;">
+            Seus dados ficam salvos na memória deste navegador. Exporte uma cópia de segurança periodicamente:
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-dark btn-block" onclick="exportBackup()">⬇️ Exportar Backup (.json)</button>
+            <label class="btn btn-outline btn-block" style="cursor:pointer;">
+              ⬆️ Restaurar Backup (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+            </label>
+            <button class="btn btn-danger btn-block" onclick="confirmResetDemo()">🔄 Restaurar Dados de Exemplo</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustPhysical(id, delta) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.physical = Math.max(0, item.physical + delta);
+      saveState();
+      render();
+    }
+
+    function openItemModal(editId = null) {
+      const form = document.getElementById('itemForm');
+      form.reset();
+      document.getElementById('editItemId').value = editId || '';
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        document.getElementById('itemModalTitle').textContent = 'Editar Material';
+        document.getElementById('itemName').value = item.name;
+        document.getElementById('itemCategory').value = item.category;
+        document.getElementById('itemUnit').value = item.unit;
+        document.getElementById('itemPhysical').value = item.physical;
+        document.getElementById('itemMin').value = item.minStock;
+      } else {
+        document.getElementById('itemModalTitle').textContent = 'Novo Material';
+      }
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value;
+      const data = {
+        name: document.getElementById('itemName').value.trim(),
+        category: document.getElementById('itemCategory').value,
+        unit: document.getElementById('itemUnit').value,
+        physical: Number(document.getElementById('itemPhysical').value),
+        minStock: Number(document.getElementById('itemMin').value)
+      };
+
+      if (id) {
+        const idx = state.items.findIndex(i => i.id === id);
+        if (idx > -1) state.items[idx] = { ...state.items[idx], ...data };
+        showToast('Material atualizado!');
+      } else {
+        state.items.push({ id: 'i' + Date.now(), ...data });
+        showToast('Material cadastrado!');
+      }
+      saveState();
+      closeModal('itemModal');
+      render();
+    }
+
+    function confirmDeleteItem(id) {
+      const item = state.items.find(i => i.id === id);
+      openAlertModal(
+        'Excluir Material',
+        `Deseja remover <strong>${item.name}</strong> do catálogo?`,
+        `<button class="btn btn-outline btn-block" onclick="closeModal('alertModal')">Cancelar</button>
+         <button class="btn btn-danger btn-block" onclick="deleteItem('${id}')">Excluir</button>`
+      );
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      state.jobs.forEach(j => {
+        j.materials = j.materials.filter(m => m.itemId !== id);
+      });
+      saveState();
+      closeModal('alertModal');
+      render();
+      showToast('Material excluído.');
+    }
+
+    function openJobModal() {
+      if (state.items.length === 0) {
+        showToast('Cadastre materiais no estoque primeiro!');
+        return;
+      }
+      document.getElementById('jobForm').reset();
+      document.getElementById('jobDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const container = document.getElementById('jobMaterialsContainer');
+      container.innerHTML = '';
+      addJobMaterialRow();
+      document.getElementById('jobModal').classList.add('open');
+    }
+
+    function addJobMaterialRow() {
+      const container = document.getElementById('jobMaterialsContainer');
+      const row = document.createElement('div');
+      row.className = 'job-mat-row';
+      const options = state.items.map(item => {
+        const free = item.physical - getReservedQty(item.id);
+        return `<option value="${item.id}">${item.name} (Livre: ${free} ${item.unit})</option>`;
+      }).join('');
+
+      row.innerHTML = `
+        <select class="job-mat-select">${options}</select>
+        <input type="number" class="job-mat-qty" min="1" value="1" required />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveJob(e) {
+      e.preventDefault();
+      const title = document.getElementById('jobTitle').value.trim();
+      const date = document.getElementById('jobDate').value;
+      const rows = document.querySelectorAll('#jobMaterialsContainer .job-mat-row');
+      const map = {};
+
+      rows.forEach(row => {
+        const itemId = row.querySelector('.job-mat-select').value;
+        const qty = Number(row.querySelector('.job-mat-qty').value);
+        if (qty > 0) map[itemId] = (map[itemId] || 0) + qty;
+      });
+
+      const materials = Object.keys(map).map(itemId => ({
+        itemId,
+        qty: map[itemId],
+        checked: false
+      }));
+
+      if (materials.length === 0) {
+        showToast('Adicione pelo menos um material.');
+        return;
+      }
+
+      state.jobs.unshift({
+        id: 'j' + Date.now(),
+        title,
+        date,
+        status: 'pending',
+        materials
+      });
+
+      saveState();
+      closeModal('jobModal');
+      render();
+      showToast('Materiais reservados para a obra!');
+    }
+
+    function toggleCheck(jobId, idx) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      job.materials[idx].checked = !job.materials[idx].checked;
+      saveState();
+      render();
+    }
+
+    function dispatchJob(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      const missing = [];
+      job.materials.forEach(m => {
+        const item = state.items.find(i => i.id === m.itemId);
+        if (item && item.physical < m.qty) {
+          missing.push(`• ${item.name}: precisa de ${m.qty} ${item.unit}, mas só há ${item.physical} ${item.unit} no físico.`);
+        }
+      });
+
+      if (missing.length > 0) {
+        openAlertModal(
+          'Estoque Físico Insuficiente',
+          `Não é possível dar baixa porque faltam itens no galpão:<br><br>${missing.join('<br>')}`,
+          `<button class="btn btn-dark btn-block" onclick="closeModal('alertModal')">Entendi</button>`
+        );
+        return;
+      }
+
+      job.materials.forEach(m => {
+        const item = state.items.find(i => i.id === m.itemId);
+        if (item) item.physical -= Number(m.qty);
+      });
+
+      job.status = 'completed';
+      saveState();
+      render();
+      showToast('Baixa realizada no estoque físico!');
+    }
+
+    function cancelJob(jobId) {
+      state.jobs = state.jobs.filter(j => j.id !== jobId);
+      saveState();
+      render();
+      showToast('Reserva cancelada e saldo liberado.');
+    }
+
+    function openReturnModal(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      document.getElementById('returnJobId').value = jobId;
+      const container = document.getElementById('returnMaterialsContainer');
+      container.innerHTML = job.materials.map(m => {
+        const item = state.items.find(i => i.id === m.itemId);
+        if (!item) return '';
+        return `
+          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span style="font-size:0.88rem; font-weight:600;">${item.name} (Levou ${m.qty} ${item.unit})</span>
+            <input type="number" class="return-qty-input" data-item-id="${item.id}" min="0" max="${m.qty}" value="0" style="width:90px;" />
+          </div>
+        `;
+      }).join('');
+      document.getElementById('returnModal').classList.add('open');
+    }
+
+    function processReturn(e) {
+      e.preventDefault();
+      const inputs = document.querySelectorAll('.return-qty-input');
+      let returnedAny = false;
+      inputs.forEach(inp => {
+        const qty = Number(inp.value);
+        if (qty > 0) {
+          const item = state.items.find(i => i.id === inp.dataset.itemId);
+          if (item) {
+            item.physical += qty;
+            returnedAny = true;
+          }
+        }
+      });
+      if (returnedAny) {
+        saveState();
+        render();
+        showToast('Sobras devolvidas ao estoque!');
+      }
+      closeModal('returnModal');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `solarstock-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.items) && Array.isArray(parsed.jobs)) {
+            state = parsed;
+            saveState();
+            render();
+            showToast('Backup restaurado com sucesso!');
+          } else {
+            showToast('Arquivo inválido.');
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDemo() {
+      openAlertModal(
+        'Restaurar Exemplos',
+        'Isso substituirá os dados atuais pelos exemplos iniciais de fotovoltaica. Deseja continuar?',
+        `<button class="btn btn-outline btn-block" onclick="closeModal('alertModal')">Cancelar</button>
+         <button class="btn btn-danger btn-block" onclick="resetDemo()">Restaurar</button>`
+      );
+    }
+
+    function resetDemo() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      closeModal('alertModal');
+      render();
+      showToast('Dados de exemplo restaurados.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openAlertModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('alertModalTitle').textContent = title;
+      document.getElementById('alertModalBody').innerHTML = bodyHtml;
+      document.getElementById('alertModalActions').innerHTML = actionsHtml;
+      document.getElementById('alertModal').classList.add('open');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
