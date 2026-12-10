@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SolarStock — Estoque & Logística</title>
+  <title>RM Estoque — Aquecedores & Energia Solar</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -15,6 +15,7 @@
       --bg: #f1f5f9;
       --surface: #ffffff;
       --primary: #0f172a;
+      --rm-red: #dc2626;
       --accent: #f59e0b;
       --accent-dark: #d97706;
       --text: #1e293b;
@@ -49,11 +50,11 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 16px 18px;
+      padding: 14px 16px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
     }
 
     .header-top {
@@ -61,24 +62,77 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 1.15rem;
+      gap: 10px;
     }
 
-    .brand-badge {
-      background: var(--accent);
-      color: var(--primary);
-      font-size: 0.72rem;
+    .rm-logo-badge {
+      display: flex;
+      flex-direction: column;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1.5px solid var(--rm-red);
+      background: #fff;
+      width: 46px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+
+    .rm-logo-top {
+      position: relative;
+      text-align: center;
+      color: #18181b;
+      font-weight: 900;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 5px 2px 2px;
+      letter-spacing: -0.5px;
+    }
+
+    .rm-logo-top::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      width: 12px;
+      height: 4px;
+      background: linear-gradient(90deg, #18181b 60%, var(--rm-red) 60%);
+      border-radius: 2px;
+    }
+
+    .rm-logo-bottom {
+      background: var(--rm-red);
+      color: #fff;
+      font-size: 0.34rem;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.15;
+      padding: 1.5px 1px;
+      letter-spacing: 0.1px;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.12rem;
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: #fcd34d;
+      font-weight: 600;
+      margin-top: 1px;
     }
 
     .kpi-row {
@@ -341,7 +395,7 @@
     .nav-btn.active {
       color: var(--primary);
       font-weight: 800;
-      border-top: 3px solid var(--accent);
+      border-top: 3px solid var(--rm-red);
     }
 
     .nav-icon { font-size: 1.25rem; }
@@ -431,8 +485,14 @@
   <header>
     <div class="header-top">
       <div class="brand">
-        <span>☀️ SolarStock</span>
-        <span class="brand-badge">Fotovoltaica</span>
+        <div class="rm-logo-badge" aria-label="Logo RM">
+          <div class="rm-logo-top">RM</div>
+          <div class="rm-logo-bottom">AQUECEDORES<br>ENERGIA SOLAR</div>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">RM Estoque</span>
+          <span class="brand-sub">Aquecedores & Energia Solar</span>
+        </div>
       </div>
       <button class="btn btn-primary btn-sm" id="headerActionBtn" onclick="handleHeaderAction()">+ Material</button>
     </div>
@@ -491,6 +551,7 @@
               <option value="Cabeamento">Cabeamento</option>
               <option value="Conectores">Conectores</option>
               <option value="Inversores">Inversores</option>
+              <option value="Aquecedores">Aquecedores</option>
               <option value="Vedação/Outros">Vedação/Outros</option>
             </select>
           </div>
@@ -839,12 +900,11 @@
     function renderDados(container) {
       container.innerHTML = `
         <div class="card">
-          <div class="item-title" style="margin-bottom:6px;">📲 Instalar no Android (PWA)</div>
+          <div class="item-title" style="margin-bottom:6px;">📲 RM Estoque no Android (PWA)</div>
           <p style="font-size:0.86rem; color:var(--muted); line-height:1.5;">
-            Para usar este aplicativo em tela cheia e sem internet no celular:
-            <br>1. Hospede os arquivos em um link HTTPS gratuito (ex: <strong>Netlify Drop</strong> ou <strong>GitHub Pages</strong>).
-            <br>2. Abra o link no <strong>Google Chrome</strong> do Android.
-            <br>3. Toque no menu <strong>⋮</strong> (canto superior direito) e escolha <strong>"Instalar aplicativo"</strong>.
+            Este aplicativo funciona em tela cheia e sem internet no celular:
+            <br>1. Abra o endereço do GitHub Pages no <strong>Google Chrome</strong> do Android.
+            <br>2. Toque no menu <strong>⋮</strong> (canto superior direito) e escolha <strong>"Instalar aplicativo"</strong>.
           </p>
         </div>
 
@@ -1096,7 +1156,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `solarstock-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `rm-estoque-backup-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1126,7 +1186,7 @@
     function confirmResetDemo() {
       openAlertModal(
         'Restaurar Exemplos',
-        'Isso substituirá os dados atuais pelos exemplos iniciais de fotovoltaica. Deseja continuar?',
+        'Isso substituirá os dados atuais pelos exemplos iniciais. Deseja continuar?',
         `<button class="btn btn-outline btn-block" onclick="closeModal('alertModal')">Cancelar</button>
          <button class="btn btn-danger btn-block" onclick="resetDemo()">Restaurar</button>`
       );

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solarstock-cache-v1';
+const CACHE_NAME = 'rm-estoque-cache-v2';
 const ASSETS = [
   './',
   './index.html',
